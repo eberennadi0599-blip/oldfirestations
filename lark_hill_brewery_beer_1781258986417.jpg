@@ -1,0 +1,299 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { DogSubmission, SustainabilityMetric } from '../types';
+import { initialDogs } from '../data/menus';
+import { 
+  Heart, 
+  Leaf, 
+  Trash2, 
+  Coffee, 
+  Sparkles, 
+  PlusCircle, 
+  Compass, 
+  CheckCircle, 
+  Zap, 
+  Check, 
+  Droplet,
+  Globe
+} from 'lucide-react';
+
+export default function EcoEthos() {
+  const [dogs, setDogs] = useState<DogSubmission[]>(initialDogs);
+  
+  // New dog submission state
+  const [dogName, setDogName] = useState('');
+  const [dogBreed, setDogBreed] = useState('');
+  const [dogSpot, setDogSpot] = useState('The Bakery Hose Nook');
+  const [dogVibe, setDogVibe] = useState('Chill loafing');
+  const [showSubmitSuccess, setShowSubmitSuccess] = useState(false);
+
+  // Carbon Impact calculator inputs
+  const [coffeeCupsCount, setCoffeeCupsCount] = useState<number>(3);
+  const [sourdoughLoavesCount, setSourdoughLoavesCount] = useState<number>(2);
+
+  // Calculate simulated ecological savings based on inputs
+  const carbonSaved = (coffeeCupsCount * 0.28 + sourdoughLoavesCount * 0.45).toFixed(2);
+  const waterSafeguarded = (coffeeCupsCount * 45).toFixed(0);
+  const wastePreempted = (sourdoughLoavesCount * 0.15 + coffeeCupsCount * 0.05).toFixed(2);
+
+  const handleDogRegister = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dogName || !dogBreed) return;
+
+    // Use a cute placeholder illustration dog picture from Unsplash
+    const randomSeedNames = ['husky', 'poodle', 'corgi', 'terrier', 'labrador', 'pug'];
+    const selectedSeed = randomSeedNames[Math.floor(Math.random() * randomSeedNames.length)];
+    const simulatedPhoto = `https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=400&h=400`;
+
+    const newDog: DogSubmission = {
+      id: Math.random().toString(),
+      name: dogName,
+      breed: dogBreed,
+      favoriteSpot: `${dogSpot} (${dogVibe})`,
+      photoUrl: simulatedPhoto
+    };
+
+    setDogs([newDog, ...dogs]);
+    setDogName('');
+    setDogBreed('');
+    setShowSubmitSuccess(true);
+    setTimeout(() => {
+      setShowSubmitSuccess(false);
+    }, 4000);
+  };
+
+  return (
+    <div id="eco-and-pup-trackers" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      {/* LEFT: SUSTAINABILITY ECO-TRACKER PANEL */}
+      <div className="lg:col-span-7 bg-stone-900 text-stone-100 rounded-3xl p-6 sm:p-8 border border-stone-850 shadow-xl space-y-6 flex flex-col justify-between">
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <span className="text-emerald-500 font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
+              <Leaf className="w-3.5 h-3.5 animate-pulse" />
+              Circular Carbon Ethos
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-sans font-bold text-white tracking-tight">
+              Honest Sourcing, Nil Waste
+            </h3>
+            <p className="text-sm text-stone-300 leading-relaxed font-light">
+              We pledge to match local Salford ingredients with circular zero-waste systems. All coffee grounds are composted; over-brewed beers become sourdough fermentation additives; spent grains are converted to direct horse fodder.
+            </p>
+          </div>
+
+          {/* Interactive Calculator Box */}
+          <div className="bg-stone-950 p-5 rounded-2xl border border-stone-800 space-y-5">
+            <div className="space-y-1">
+              <h4 className="font-mono font-bold text-xs text-stone-400 uppercase tracking-wide flex items-center gap-1">
+                <Globe className="w-3.5 h-3.5 text-emerald-500" />
+                Simulate Your Salford Ecological Impact
+              </h4>
+              <p className="text-[11px] text-stone-500 font-light">
+                See the waste prevented when choosing The Old Fire Station over standard corporate alternatives!
+              </p>
+            </div>
+
+            <div className="space-y-4 pt-1">
+              {/* Coffee Slider */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-mono">
+                  <span className="text-stone-300">Spent Coffees / week (Using own reusable mug)</span>
+                  <span className="text-emerald-400 font-bold">{coffeeCupsCount} cups</span>
+                </div>
+                <input 
+                  type="range"
+                  min="0"
+                  max="14"
+                  value={coffeeCupsCount}
+                  onChange={(e) => setCoffeeCupsCount(parseInt(e.target.value))}
+                  className="w-full accent-emerald-500 cursor-pointer h-1.5 bg-stone-850 rounded-lg appearance-none"
+                />
+              </div>
+
+              {/* Sourdough Slider */}
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-mono">
+                  <span className="text-stone-300">Zero-Waste Sourdough loaves / week (To-order holding)</span>
+                  <span className="text-emerald-400 font-bold">{sourdoughLoavesCount} loaves</span>
+                </div>
+                <input 
+                  type="range"
+                  min="0"
+                  max="8"
+                  value={sourdoughLoavesCount}
+                  onChange={(e) => setSourdoughLoavesCount(parseInt(e.target.value))}
+                  className="w-full accent-emerald-500 cursor-pointer h-1.5 bg-stone-850 rounded-lg appearance-none"
+                />
+              </div>
+            </div>
+
+            {/* Calculations metrics output */}
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-stone-850 text-center">
+              <div className="space-y-1">
+                <span className="text-[10px] text-stone-500 font-mono uppercase block">CO2 Saved</span>
+                <p className="text-lg font-bold font-mono text-emerald-400">{carbonSaved}kg</p>
+                <p className="text-[9px] text-stone-500 leading-none">Global emissions avoided</p>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] text-stone-500 font-mono uppercase block">Water Spared</span>
+                <p className="text-lg font-bold font-mono text-emerald-400">{waterSafeguarded}L</p>
+                <p className="text-[9px] text-stone-500 leading-none">Eco-agricultural irrigation</p>
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[10px] text-stone-500 font-mono uppercase block">Landfill Kept</span>
+                <p className="text-lg font-bold font-mono text-emerald-400">{wastePreempted}kg</p>
+                <p className="text-[9px] text-stone-500 leading-none">Composted spent organic grain</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Fact grid checkmarks */}
+        <div className="grid grid-cols-2 gap-4 text-xs font-mono text-stone-400 pt-4 border-t border-stone-850">
+          <div className="flex gap-2 items-start">
+            <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-white leading-tight">Salford Roasters Specialty</p>
+              <p className="font-light text-[11px] leading-snug">Carbon-offset coffee roasted under 3 miles away.</p>
+            </div>
+          </div>
+          <div className="flex gap-2 items-start">
+            <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-white leading-tight">Grain Upcycling Loop</p>
+              <p className="font-light text-[11px] leading-snug">Lark Hill spent barley is sent back to Salford dairy farms.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT: DOG-FRIENDLY SUBMISSION GAME */}
+      <div className="lg:col-span-5 bg-stone-50 rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl space-y-6 flex flex-col justify-between">
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <span className="text-red-500 font-mono text-xs font-bold uppercase tracking-widest flex items-center gap-1">
+              <Heart className="w-3.5 h-3.5 fill-red-500 text-red-500" />
+              100% Canine Approved
+            </span>
+            <h3 className="text-2xl font-bold font-sans text-stone-900 tracking-tight">
+              Paws of the Fire Station
+            </h3>
+            <p className="text-xs text-stone-500 leading-normal font-light">
+              We love seeing your canine companions lounging! Register your furry co-baker to highlight them on our active digital dog board below.
+            </p>
+          </div>
+
+          {/* Form to submit dog */}
+          <form onSubmit={handleDogRegister} className="bg-white p-4 rounded-2xl border border-stone-150 space-y-3 shadow-sm">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] text-stone-500 font-mono mb-1">Pup's Name</label>
+                <input 
+                  type="text"
+                  required
+                  placeholder="e.g. Buster"
+                  value={dogName}
+                  onChange={(e) => setDogName(e.target.value)}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-lg py-1.5 px-2 text-xs text-stone-800 outline-none focus:ring-1 focus:ring-red-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-stone-500 font-mono mb-1">Breed</label>
+                <input 
+                  type="text"
+                  required
+                  placeholder="e.g. Cocker Spaniel"
+                  value={dogBreed}
+                  onChange={(e) => setDogBreed(e.target.value)}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-lg py-1.5 px-2 text-xs text-stone-800 outline-none focus:ring-1 focus:ring-red-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] text-stone-500 font-mono mb-1">Favorite Spot</label>
+                <select
+                  value={dogSpot}
+                  onChange={(e) => setDogSpot(e.target.value)}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-lg py-1.5 px-2 text-xs text-stone-800 outline-none focus:ring-1 focus:ring-red-500"
+                >
+                  <option value="The Old Engine Bay">Engine Bay</option>
+                  <option value="The Bakery Hose Nook">Bakery Hose Nook</option>
+                  <option value="The Sun Terrace">Sun Terrace</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-stone-500 font-mono mb-1">Demeanor Vibe</label>
+                <input 
+                  type="text"
+                  placeholder="e.g. Sleeping / Begging"
+                  value={dogVibe}
+                  onChange={(e) => setDogVibe(e.target.value)}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-lg py-1.5 px-2 text-xs text-stone-800 outline-none focus:ring-1 focus:ring-red-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-stone-900 hover:bg-stone-850 text-white font-mono text-[11px] py-2 px-4 rounded-lg cursor-pointer transition-colors shadow-sm font-bold flex items-center justify-center gap-1.5"
+            >
+              <PlusCircle className="w-3.5 h-3.5 text-red-500" />
+              <span>Enroll Dog in Hall of Fame</span>
+            </button>
+          </form>
+
+          {/* Success toast animation */}
+          <AnimatePresence>
+            {showSubmitSuccess && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs py-2 px-3 rounded-lg flex items-center gap-2 font-mono font-bold"
+              >
+                <Check className="w-4 h-4 text-emerald-700 stroke-[3px]" />
+                <span>Pup Registered! Look at the board!</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Scrollable list of registered dogs */}
+        <div className="pt-2">
+          <p className="text-[10px] text-stone-400 font-mono mb-3 uppercase tracking-wider">Active Hall of Fame visitors:</p>
+          
+          <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+            {dogs.map((dog) => (
+              <div key={dog.id} className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-stone-150">
+                <img 
+                  src={dog.photoUrl} 
+                  alt={dog.name} 
+                  referrerPolicy="no-referrer"
+                  className="w-10 h-10 rounded-full object-cover border border-stone-200 shrink-0" 
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-1.5">
+                    <h5 className="font-bold text-xs text-stone-900 truncate">{dog.name}</h5>
+                    <span className="text-[9px] text-stone-450 truncate">({dog.breed})</span>
+                  </div>
+                  <p className="text-[10px] text-stone-500 font-light truncate">
+                    📍 {dog.favoriteSpot}
+                  </p>
+                </div>
+                <div className="text-[10px] bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-mono font-bold">
+                  Approved
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
+}

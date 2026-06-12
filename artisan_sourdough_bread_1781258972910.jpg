@@ -1,0 +1,322 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Compass, 
+  Wifi, 
+  Tv, 
+  Coffee, 
+  ShieldAlert, 
+  UserCheck, 
+  Sparkles, 
+  MessageSquare,
+  Users,
+  Sun,
+  Flame,
+  Volume2,
+  Plug,
+  Dog,
+  Gamepad2
+} from 'lucide-react';
+
+interface VibeZone {
+  id: string;
+  name: string;
+  subtitle: string;
+  historicalNote: string;
+  noiseLevel: 'Quiet Hum' | 'Moderate Buzz' | 'Socially Lively';
+  bestFor: string;
+  socketsCount: 'Abundant (Every Seat)' | 'Sparse (Near Walls)' | 'None (Unplugged Sanctuary)';
+  dogFriendliness: '10/10 (Treats at Counter)' | '8/10 (Under-table cuddles)' | 'Outdoor Only';
+  coffeeDistance: string;
+  studyRating: number; // Out of 10
+  beerRating: number; // Out of 10
+  currentCapacity: number; // percentage
+  statusMessage: string;
+}
+
+const zones: VibeZone[] = [
+  {
+    id: 'z1',
+    name: 'The Old Engine Bay',
+    subtitle: 'High Ceilings, Live Tap Trolls & Copper Linings',
+    historicalNote: 'Where fire steam-carriages were kept primed from 1892. Retains the original white-and-red brick tiling alongside our Lark Hill Brewery copper tanks.',
+    noiseLevel: 'Socially Lively',
+    bestFor: 'Craft beer flights, group discussions, and community social quizzes.',
+    socketsCount: 'Sparse (Near Walls)',
+    dogFriendliness: '8/10 (Under-table cuddles)',
+    coffeeDistance: '20 steps from bar',
+    studyRating: 5,
+    beerRating: 10,
+    currentCapacity: 82,
+    statusMessage: 'Lively atmosphere right now. Perfect for a flight of Session Pale.'
+  },
+  {
+    id: 'z2',
+    name: 'The Bakery Hose Nook',
+    subtitle: 'Cozy Fireplace, Bookstacks & Rich Sourdough Aromas',
+    historicalNote: 'The base of the old high-hose drying tower, now a warm nook lined with local bookshelves, soft armchairs, and the direct smell of morning sourdough baking.',
+    noiseLevel: 'Quiet Hum',
+    bestFor: 'Deep concentration, writing essays, reading novels, and flat whites.',
+    socketsCount: 'Abundant (Every Seat)',
+    dogFriendliness: '10/10 (Treats at Counter)',
+    coffeeDistance: 'Directly next to bakery display',
+    studyRating: 10,
+    beerRating: 4,
+    currentCapacity: 45,
+    statusMessage: 'Peaceful study conditions. Power sockets fully operational.'
+  },
+  {
+    id: 'z3',
+    name: 'The Sun Terrace',
+    subtitle: 'Open Air, Green Ivy Walls & Dog Bowls galore',
+    historicalNote: 'Originally the horse stables and hose-washing yard. Transformed into a secret garden oasis opposite Peel Park tree line.',
+    noiseLevel: 'Moderate Buzz',
+    bestFor: 'Sunny lunch wraps, pet-networking, and fresh-air coffee resets.',
+    socketsCount: 'None (Unplugged Sanctuary)',
+    dogFriendliness: '10/10 (Treats at Counter)',
+    coffeeDistance: '30 steps (requires glass door passage)',
+    studyRating: 7,
+    beerRating: 8,
+    currentCapacity: 60,
+    statusMessage: 'Warm natural light. Lots of friendly neighborhood dogs active.'
+  }
+];
+
+export default function VibeCheck() {
+  const [selectedZone, setSelectedZone] = useState<VibeZone>(zones[1]); // Default to the cozy nook
+  const [userIntentFilter, setUserIntentFilter] = useState<'study' | 'socialize' | 'dog' | 'all'>('all');
+
+  // Match the user goal to the best zone
+  const getMatcherMessage = () => {
+    switch(userIntentFilter) {
+      case 'study':
+        return { zoneId: 'z2', text: '🎯 System Match: The Bakery Hose Nook is recommended. Absolute quiet, power sockets at every desk, and infinite premium espresso on hand.' };
+      case 'socialize':
+        return { zoneId: 'z1', text: '🍻 System Match: The Old Engine Bay is recommended. Tap beers flowing, vibrant friendly tunes, and perfect social tables.' };
+      case 'dog':
+        return { zoneId: 'z3', text: '🐾 System Match: The Sun Terrace is recommended. Green plants, fresh breeze, and always a selection of pup-cups ready!' };
+      default:
+        return null;
+    }
+  };
+
+  const match = getMatcherMessage();
+
+  return (
+    <div id="vibe-checker-section" className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-xl space-y-8">
+      {/* Feature banner */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-100 pb-6">
+        <div className="space-y-1">
+          <span className="text-red-500 font-mono text-xs font-bold tracking-wider uppercase block">
+            STATION ATMOSPHERE FORECAST
+          </span>
+          <h3 className="text-2xl sm:text-3xl font-sans font-bold text-stone-900 tracking-tight">
+            Find Your Vibe Spot
+          </h3>
+          <p className="text-sm text-stone-500 font-light max-w-xl">
+            We've converted distinct historic areas of the old firehouse to fit different workflows. Choose the perfect station setting for your morning.
+          </p>
+        </div>
+
+        {/* Dynamic Vibe Selectors */}
+        <div className="flex flex-wrap gap-1.5 bg-stone-100 p-1 rounded-xl">
+          {(['all', 'study', 'socialize', 'dog'] as const).map((filter) => {
+            const labels = { all: 'Display All', study: 'Silent Study', socialize: 'Beer / Social', dog: 'With Pup' };
+            return (
+              <button
+                key={filter}
+                onClick={() => {
+                  setUserIntentFilter(filter);
+                  if (filter === 'study') setSelectedZone(zones[1]);
+                  if (filter === 'socialize') setSelectedZone(zones[0]);
+                  if (filter === 'dog') setSelectedZone(zones[2]);
+                }}
+                className={`py-1.5 px-3 rounded-lg text-xs font-semibold font-mono transition-all cursor-pointer ${
+                  userIntentFilter === filter 
+                    ? 'bg-stone-900 text-white shadow-sm' 
+                    : 'text-stone-600 hover:text-stone-900'
+                }`}
+              >
+                {labels[filter]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {match && (
+        <motion.div 
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-red-50 text-red-900 text-xs p-3.5 rounded-xl border border-red-200/50 flex items-center gap-2.5 font-light"
+        >
+          <Sparkles className="w-4 h-4 text-red-650 shrink-0" />
+          <span>{match.text}</span>
+        </motion.div>
+      )}
+
+      {/* Main Floor-plan Visual & Details Splits */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Interactive Floor Scheme (Representing engine bay bays / boxes) */}
+        <div className="lg:col-span-6 space-y-4">
+          <p className="text-xs font-mono text-stone-400 uppercase tracking-wider">
+            Schematic Layout & Live Load:
+          </p>
+
+          <div className="aspect-[4/3] bg-stone-950 rounded-2xl p-6 border-2 border-stone-900 relative flex flex-col justify-between overflow-hidden shadow-inner text-stone-100">
+            {/* Visual grid overlay to imply industrial technical diagram */}
+            <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+            
+            {/* Compass logo mark */}
+            <div className="absolute top-4 right-4 text-[10px] text-stone-600 font-mono flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 rotate-12" />
+              <span>FACING PEEL PARK WING</span>
+            </div>
+
+            {/* Simulated Zones on a stylized diagram */}
+            <div className="space-y-4 relative z-10 my-auto">
+              {zones.map((zone) => {
+                const isSelected = selectedZone.id === zone.id;
+                const isHighlighted = match && match.zoneId === zone.id;
+                
+                return (
+                  <button
+                    key={zone.id}
+                    onClick={() => setSelectedZone(zone)}
+                    className={`w-full text-left p-3.5 rounded-xl border transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? 'bg-stone-900/90 border-red-500 shadow-lg shadow-red-950/20 translate-x-2'
+                        : isHighlighted
+                        ? 'bg-stone-900/40 border-red-700/60'
+                        : 'bg-stone-950/50 border-stone-850 hover:bg-stone-900/40 hover:border-stone-800'
+                    }`}
+                  >
+                    <div className="flex justify-between items-center text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2.5 h-2.5 rounded-full ${
+                          zone.id === 'z1' ? 'bg-amber-400' : zone.id === 'z2' ? 'bg-emerald-400' : 'bg-sky-400'
+                        }`} />
+                        <h4 className="font-bold font-sans text-sm">{zone.name}</h4>
+                      </div>
+                      <span className="font-mono text-[10px] text-stone-500">{zone.noiseLevel}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center mt-2 pt-2 border-t border-stone-850 text-[10px] text-stone-400">
+                      <span className="truncate max-w-[180px] font-light italic">{zone.subtitle}</span>
+                      <div className="flex items-center gap-1">
+                        <span>Fill:</span>
+                        <span className="font-bold text-stone-200">{zone.currentCapacity}%</span>
+                      </div>
+                    </div>
+
+                    {/* Progress heat-load bar */}
+                    <div className="w-full bg-stone-950 h-1 rounded-full mt-2 overflow-hidden">
+                      <div 
+                        className={`h-full rounded-full ${
+                          zone.currentCapacity > 80 ? 'bg-red-500' : zone.currentCapacity > 50 ? 'bg-amber-500' : 'bg-emerald-500'
+                        }`}
+                        style={{ width: `${zone.currentCapacity}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="text-[10px] font-mono text-stone-500 flex justify-between pt-2">
+              <span>*DATA BASED ON TYPICAL LIVE USER LOAD</span>
+              <span>1892 ENGINE HOUSE FLOUR-RETAINING WALLS</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Detailed Selected Spot Metrics */}
+        <div id="vibe-detail-panel" className="lg:col-span-6 space-y-6">
+          <div className="bg-stone-50 p-6 rounded-2xl border border-stone-150 space-y-5">
+            <div className="space-y-1">
+              <span className="text-[10px] bg-stone-900 text-stone-100 font-mono px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                Focus Area Profile
+              </span>
+              <h4 className="text-xl font-bold font-sans text-stone-900 mt-1.5">{selectedZone.name}</h4>
+              <p className="text-xs text-stone-500 italic mt-0.5 leading-relaxed font-light">{selectedZone.subtitle}</p>
+            </div>
+
+            {/* Historical Trivia */}
+            <div className="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm space-y-1 text-xs">
+              <span className="font-mono font-bold text-red-650 flex items-center gap-1 text-[11px]">
+                <Flame className="w-3.5 h-3.5" />
+                Historic Engine House Heritage:
+              </span>
+              <p className="text-stone-600 leading-relaxed font-light">{selectedZone.historicalNote}</p>
+            </div>
+
+            {/* Specs Radar / Attributes List */}
+            <div className="grid grid-cols-2 gap-4 text-xs font-mono text-stone-700">
+              <div className="bg-white p-2.5 rounded-lg border border-stone-150 space-y-1">
+                <span className="text-stone-400 text-[10px] block font-bold leading-none">NOISE ATMOSPHERE</span>
+                <span className="font-sans font-bold text-stone-800 flex items-center gap-1">
+                  <Volume2 className="w-3.5 h-3.5 text-amber-500" />
+                  {selectedZone.noiseLevel}
+                </span>
+              </div>
+
+              <div className="bg-white p-2.5 rounded-lg border border-stone-150 space-y-1">
+                <span className="text-stone-400 text-[10px] block font-bold leading-none">POWER PLUGS</span>
+                <span className="font-sans font-bold text-stone-800 flex items-center gap-1">
+                  <Plug className="w-3.5 h-3.5 text-emerald-500" />
+                  {selectedZone.socketsCount}
+                </span>
+              </div>
+
+              <div className="bg-white p-2.5 rounded-lg border border-stone-150 space-y-1">
+                <span className="text-stone-400 text-[10px] block font-bold leading-none">DOG ACCESS</span>
+                <span className="font-sans font-bold text-stone-800 flex items-center gap-1">
+                  <Dog className="w-3.5 h-3.5 text-teal-600" />
+                  {selectedZone.dogFriendliness}
+                </span>
+              </div>
+
+              <div className="bg-white p-2.5 rounded-lg border border-stone-150 space-y-1">
+                <span className="text-stone-400 text-[10px] block font-bold leading-none">NEAREST COFFEE FLUID</span>
+                <span className="font-sans font-bold text-stone-800 flex items-center gap-1">
+                  <Coffee className="w-3.5 h-3.5 text-red-500" />
+                  {selectedZone.coffeeDistance}
+                </span>
+              </div>
+            </div>
+
+            {/* Suitability meters */}
+            <div className="space-y-3 pt-2">
+              <div>
+                <div className="flex justify-between text-xs font-mono font-bold mb-1">
+                  <span>🎓 Concentrated Study Score</span>
+                  <span className="text-red-650">{selectedZone.studyRating}/10</span>
+                </div>
+                <div className="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
+                  <div className="h-full bg-red-600 rounded-full" style={{ width: `${selectedZone.studyRating * 10}%` }} />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs font-mono font-bold mb-1">
+                  <span>🍺 Evening Brewery Social Vibe</span>
+                  <span className="text-amber-600">{selectedZone.beerRating}/10</span>
+                </div>
+                <div className="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-500 rounded-full" style={{ width: `${selectedZone.beerRating * 10}%` }} />
+                </div>
+              </div>
+            </div>
+
+            {/* Live advice speech bubble */}
+            <p className="text-stone-600 font-light text-xs italic bg-stone-100 p-3 rounded-lg border border-stone-200 text-center">
+              💡 {selectedZone.statusMessage}
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
